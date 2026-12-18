@@ -5,10 +5,13 @@ import dev.kord.core.behavior.channel.createMessage
 import dev.kord.rest.builder.message.actionRow
 import dev.kord.rest.builder.message.embed
 import dev.kordex.core.commands.Arguments
+import dev.kordex.core.commands.application.slash.converters.impl.enumChoice
+import dev.kordex.core.commands.application.slash.converters.impl.stringChoice
 import dev.kordex.core.commands.application.slash.ephemeralSubCommand
 import dev.kordex.core.commands.application.slash.publicSubCommand
 import dev.kordex.core.commands.converters.impl.attachment
 import dev.kordex.core.commands.converters.impl.optionalString
+import dev.kordex.core.commands.converters.impl.string
 import dev.kordex.core.components.components
 import dev.kordex.core.extensions.Extension
 import dev.kordex.core.extensions.ephemeralSlashCommand
@@ -21,6 +24,7 @@ import net.modfest.botfest.MAIN_GUILD_ID
 import net.modfest.botfest.Platform
 import net.modfest.botfest.i18n.Translations
 import net.modfest.platform.pojo.CurrentEventData
+import net.modfest.platform.pojo.EventData
 import org.koin.core.component.inject
 
 /**
@@ -114,10 +118,71 @@ class AdminCommands : Extension(), KordExKoinComponent {
 					}
 				}
 			}
+
+			// Allows setting the phase
+			ephemeralSubCommand(::SetPhaseArgs) {
+				name = Translations.Commands.Admin.Setphase.name
+				description = Translations.Commands.Admin.Setphase.description
+
+				action {
+					val event = arguments.event ?: platform.getCurrentEvent().event()
+
+					if (event == null) {
+						respond {
+							content = "No event specified"
+						}
+						return@action
+					}
+
+					val phase = EventData.Phase.entries.find { it.name == arguments.phase }
+
+					if (phase == null) {
+						respond {
+							content = Translations.Commands.Admin.Setphase.failphase
+								.withContext(this@action)
+								.translateNamed(
+									"phase" to arguments.phase
+								)
+						}
+					} else {
+						platform
+							.withAuth(this.user)
+							.setPhase(event, phase)
+						respond {
+							content = Translations.Commands.Admin.Setphase.response
+								.withContext(this@action)
+								.translateNamed(
+									"event" to event,
+									"phase" to phase.name,
+								)
+						}
+					}
+				}
+			}
 		}
 	}
 
 	inner class SetCurrentEventArgs : Arguments() {
+		val event by optionalString {
+			name = Translations.Arguments.Event.name
+			description = Translations.Arguments.Event.description
+
+			autoComplete {
+				suggestStringCollection(platform.getEventIds())
+			}
+		}
+	}
+
+	inner class SetPhaseArgs : Arguments() {
+		val phase by string {
+			name = Translations.Arguments.Phase.name
+			description = Translations.Arguments.Phase.description
+
+			autoComplete {
+				suggestStringCollection(EventData.Phase.entries.map { it.name })
+			}
+		}
+
 		val event by optionalString {
 			name = Translations.Arguments.Event.name
 			description = Translations.Arguments.Event.description

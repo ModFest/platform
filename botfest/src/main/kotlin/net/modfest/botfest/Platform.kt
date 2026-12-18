@@ -234,8 +234,16 @@ class PlatformAuthenticated(var client: HttpClient, var discordUser: Snowflake) 
 		}.unwrapErrors().body()
 	}
 
+	suspend fun setPhase(eventId: String, phase: EventData.Phase) {
+		client.put("/event/"+eventId+"/phase") {
+			addAuth()
+			setBody(phase)
+		}.unwrapErrors()
+	}
+
 	suspend fun setCurrentEvent(data: CurrentEventData) {
 		client.put("/currentevent/") {
+			addAuth()
 			setBody(data)
 		}.unwrapErrors()
 	}

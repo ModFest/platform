@@ -24,6 +24,8 @@ public class EventService {
 	@Autowired
 	private UserService userService;
 	@Autowired
+	private WebhookService webhookService;
+	@Autowired
 	private GlobalGitManager git;
 
 	public EventData getEventById(String id) {
@@ -45,6 +47,11 @@ public class EventService {
 		if (data.phase().canRegister() != target.canRegister()) {
 			fixRegistrationData(data);
 		}
+
+		webhookService.phaseChanged(
+			data,
+			target.name().toLowerCase(),
+			(int)submissionService.getSubmissionsFromEvent(data).count());
 	}
 
 	/**

@@ -24,7 +24,8 @@ public enum PermissionGroup {
 		Permissions.Event.EDIT_OTHER_SUBMISSION,
 		Permissions.Event.EDIT_CURRENT,
 		Permissions.Event.EDIT_PHASE_BYPASS,
-		Permissions.Event.MANAGE_TOKENS
+		Permissions.Event.MANAGE_TOKENS,
+		Permissions.Event.EDIT
 	)),
 	/**
 	 * Note: BotFest usually performs actions on behalf of a different user.

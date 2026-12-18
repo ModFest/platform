@@ -52,6 +52,13 @@ public class EventController {
 		return event;
 	}
 
+	@PutMapping("/event/{id}/phase")
+	@RequiresPermissions(Permissions.Event.EDIT)
+	public void setPhase(@PathVariable String id, @RequestBody EventData.Phase phase) throws PlatformStandardException {
+		var event = getEvent(id);
+		eventService.setPhase(event, phase);
+	}
+
 	@PutMapping("/event/{id}/registrations/{userId}")
 	public UserData register(@PathVariable String id, @PathVariable String userId) throws PlatformStandardException {
 		var data = setRegistration(id, userId, true);

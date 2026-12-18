@@ -80,5 +80,9 @@ public class Permissions {
 		 * Allows managing the tokens used by the event's minecraft server
 		 */
 		public static final String MANAGE_TOKENS = "event.tokens";
+		/**
+		 * Allows the user to edit miscellaneous event data and create new events.
+		 */
+		public static final String EDIT = "event.edit";
 	}
 }
