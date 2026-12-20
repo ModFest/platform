@@ -40,7 +40,7 @@ public class EventController {
 
 	@GetMapping("/events")
 	public Collection<EventData> getAllEvents() {
-		return eventService.getAll();
+		return eventService.getAll().stream().map(EventData::filterSensitiveData).toList();
 	}
 
 	@GetMapping("/event/{id}")
@@ -49,7 +49,7 @@ public class EventController {
 		if (event == null) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No such event exists");
 		}
-		return event;
+		return event.filterSensitiveData();
 	}
 
 	@PutMapping("/event/{id}/phase")

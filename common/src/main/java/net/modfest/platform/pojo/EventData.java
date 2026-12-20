@@ -81,4 +81,11 @@ public record EventData(@NonNull String id,
 
     public record DateRange(String name, String description, Phase phase, Instant start, Instant end) {
     }
+
+	/**
+	 * @return this without sensitive data
+	 */
+	public EventData filterSensitiveData() {
+		return withDiscordWebhookUrl(null);
+	}
 }
